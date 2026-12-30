@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#385747">
-  <title>Laramee Cookbook</title>
+  <title>Laramee Family</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icon-180.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Laramee Cookbook">
+  <meta name="apple-mobile-web-app-title" content="Laramee Family">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <style>
     :root {
@@ -220,11 +220,40 @@
     .remember-option { display: flex; align-items: center; gap: 10px; font-weight: 400; }
     .remember-option input { width: 20px; height: 20px; margin: 0; }
     #loginCode { font-size: 28px; letter-spacing: .3em; text-align: center; }
+    #accountNav button[aria-current="page"] { background: var(--green); color: white; }
+    .rec-card { padding: 22px; display: flex; flex-direction: column; }
+    .rec-card h2 { font-size: 26px; margin: 10px 0 14px; overflow-wrap: anywhere; }
+    .rec-excerpt { overflow-wrap: anywhere; margin: 16px 0 24px; }
+    .rec-author { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; }
+    .rec-author .avatar { width: 32px; height: 32px; flex: 0 0 32px; font-size: 16px; }
+    #recMore { margin-top: 24px; }
+    .rec-divider { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
+    #recCommentBody { min-height: 90px; margin-bottom: 10px; }
+    #recMessage { margin-top: 14px; }
+    #recReplyNotice { margin: 12px 0; }
+    #recComments .rec-thread { margin: 20px 0; padding: 16px; border: 1px solid #cbd4c8; border-radius: 14px; background: #fffefb; }
+    #recComments .comment { border: 0; padding: 0; }
+    #recComments .rec-replies { margin: 16px 0 0 24px; padding: 12px; border-left: 3px solid #78917d; border-radius: 0 10px 10px 0; background: #edf1e8; }
+    #recComments .rec-nested + .rec-nested { margin-top: 16px; }
+    #recComments .rec-replies .rec-replies { margin-left: 12px; padding-left: 10px; }
+    #recComments .rec-replies .rec-replies .rec-replies { margin-left: 0; padding-left: 0; border-left: 0; }
+    #recComments .comment-content { overflow-wrap: anywhere; }
+    #recViewer a { color: var(--green); overflow-wrap: anywhere; }
+    #recViewer button[aria-pressed="true"] { background: var(--green); color: white; }
+    @media (max-width: 480px) {
+      #accountNav { gap: 8px; }
+      #accountNav button { padding: 10px 12px; }
+      .rec-card { padding: 16px; }
+      #recComments .rec-thread { padding: 10px; }
+      #recComments .rec-replies { margin-left: 8px; padding: 10px 8px; }
+      #recComments .rec-replies .rec-replies { margin-left: 6px; padding-left: 6px; }
+      #recComments .rec-replies .rec-replies .rec-replies { margin-left: 0; padding-left: 0; }
+    }
   </style>
 </head>
 <body>
 <header>
-  <strong>Laramee Cookbook</strong>
+  <strong>Laramee Family</strong>
   <button id="logout" class="secondary" hidden>Sign out</button>
 </header>
 
@@ -234,7 +263,7 @@
   <section id="login" class="panel">
     <span class="tag">A place for our favorites</span>
     <h1>Made with love.<br>Kept in the family.</h1>
-    <p>Sign in with your invited email to open the cookbook.</p>
+    <p>Sign in with your invited email to visit the family website.</p>
     <form id="loginForm">
       <label>Email address
         <input id="email" type="email" autocomplete="email" inputmode="email" required>
@@ -259,8 +288,9 @@
     <p class="muted">Choose this only on your own device.</p>
   </section>
 
-  <nav id="accountNav" class="row" aria-label="Cookbook navigation" hidden>
-    <button id="allRecipes" class="secondary">All recipes</button>
+  <nav id="accountNav" class="row" aria-label="Family website navigation" hidden>
+    <button id="allRecipes" class="secondary" aria-current="page">Cookbook</button>
+    <button id="recommendationsNav" class="secondary">Recommendations</button>
     <button id="familyNav" class="secondary">Family</button>
     <button id="myProfile" class="secondary">My profile</button>
   </nav>
@@ -289,6 +319,21 @@
     </div>
     <p id="count" class="muted"></p>
     <div id="recipes" class="grid"></div>
+  </section>
+  <section id="recommendationsSection" hidden>
+    <span class="tag">Good finds, shared</span>
+    <h1>Family recommendations.</h1>
+    <p>Something you watched, read, tried, or loved. Pass it along.</p>
+    <button id="recNew">+ Share a recommendation</button>
+    <div class="toolbar">
+      <input id="recSearch" type="search" aria-label="Search recommendation titles" placeholder="Search recommendation titles…">
+      <select id="recFilter" aria-label="Filter recommendations"><option value="">All categories</option><option>Movies &amp; TV</option><option>Books</option><option>Food &amp; Places</option><option>Games</option><option>Products</option><option>Other</option></select>
+      <button id="recReload" type="button" class="secondary">Reload</button>
+    </div>
+    <p id="recStatus" role="status" aria-live="polite"></p>
+    <p id="recEmpty" class="muted"></p>
+    <div id="recGrid" class="grid"></div>
+    <button id="recMore" class="secondary" hidden>Load more recommendations</button>
   </section>
 </main>
 
@@ -397,6 +442,43 @@
     <button type="submit">Save profile</button>
   </form>
 </dialog>
-<script type="module" src="./app.js?v=otp-1"></script>
+
+<dialog id="recEditor" aria-labelledby="recEditorTitle">
+  <div class="modal-top"><h2 id="recEditorTitle">Share a recommendation</h2><button id="recEditorClose" type="button" class="secondary">Cancel</button></div>
+  <form id="recPostForm">
+    <label>Title<input name="title" maxlength="160" placeholder="What do you recommend?" required></label>
+    <label>Category<select name="category"><option>Movies &amp; TV</option><option>Books</option><option>Food &amp; Places</option><option>Games</option><option>Products</option><option>Other</option></select></label>
+    <label>Why you recommend it<textarea name="body" maxlength="10000" placeholder="Tell the family what makes it worth trying…" required></textarea></label>
+    <label>Link (optional)<input name="url" type="url" maxlength="2000" placeholder="https://…"></label>
+    <p id="recFormMessage" role="status" aria-live="polite"></p>
+    <button id="recSave" type="submit">Save recommendation</button>
+  </form>
+</dialog>
+<dialog id="recViewer" aria-labelledby="recTitle">
+  <div class="modal-top"><h2 id="recTitle"></h2><button id="recClose" class="secondary" type="button">Close</button></div>
+  <p id="recMeta" class="muted"></p>
+  <div id="recOwner" class="rec-author"></div>
+  <p id="recBody" class="text"></p>
+  <p id="recLink"></p>
+  <div class="row">
+    <button id="recUp" type="button" class="secondary" aria-pressed="false" disabled>👍 —</button>
+    <button id="recDown" type="button" class="secondary" aria-pressed="false" disabled>👎 —</button>
+    <button id="recEdit" type="button" class="secondary" hidden>Edit recommendation</button>
+    <button id="recDelete" type="button" class="danger" hidden>Delete recommendation</button>
+  </div>
+  <hr class="rec-divider">
+  <div id="recComposerHome">
+    <form id="recCommentForm">
+      <div id="recReplyNotice" class="row" hidden><strong id="recReplyName"></strong><button id="recCancelReply" type="button" class="secondary">Cancel reply</button></div>
+      <label for="recCommentBody">Leave a comment</label>
+      <textarea id="recCommentBody" maxlength="2000" required placeholder="Share your thoughts…"></textarea>
+      <button id="recPostComment" type="submit" disabled>Post comment</button>
+    </form>
+  </div>
+  <p id="recMessage" role="status" aria-live="polite"></p>
+  <div id="recComments" aria-label="Recommendation comments"></div>
+</dialog>
+
+<script type="module" src="./app.js?v=family-hub-1"></script>
 </body>
 </html>

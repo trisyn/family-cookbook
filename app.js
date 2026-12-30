@@ -1,3 +1,4 @@
+import { createRecommendations } from "./recommendations.js?v=family-hub-1";
 import { createLoginStorage } from "./auth-storage.js?v=otp-1";
 import { createClient } from
   "https://esm.sh/@supabase/supabase-js@2";
@@ -10,6 +11,9 @@ const form = $("recipeForm");
 const bucketName = "recipe-photos";
 
 let db;
+let recommendations;
+let hubSection = "cookbook";
+let familyAccess = false;
 let loginStorage;
 let loginEmail = "";
 let loginBusy = false;
@@ -445,6 +449,8 @@ async function deleteRecipe() {
 }
 
 async function refreshSession() {
+  familyAccess = false;
+  $("recommendationsSection").hidden = true;
   const version = ++sessionVersion;
   const session = check(await db.auth.getSession()).session;
   user = session?.user ?? null;
@@ -456,6 +462,8 @@ async function refreshSession() {
   $("logout").hidden = !user;
 
   if (!user) {
+    recommendations?.reset();
+    hubSection = "cookbook";
     profiles = [];
     profileOwner = null;
     avatarCache.clear();
@@ -476,7 +484,8 @@ async function refreshSession() {
     .maybeSingle());
 
   if (!member) {
-    status("Your account hasn’t been given cookbook access yet. Ask the cookbook owner to add you.");
+    recommendations?.reset();
+    status("Your account hasn’t been given family website access yet. Ask the site owner to add you.");
     return;
   }
 
@@ -488,8 +497,9 @@ async function refreshSession() {
     .order("display_name"));
   if (version !== sessionVersion) return;
   profiles = loadedProfiles;
+  familyAccess = true;
   $("accountNav").hidden = false;
-  $("book").hidden = false;
+  selectHubSection(hubSection);
   status("");
   await loadRecipes();
   if (version !== sessionVersion) return;
@@ -573,6 +583,8 @@ async function expireRememberedLogin() {
     $("book").hidden = true;
     $("accountNav").hidden = true;
     $("familySection").hidden = true;
+    $("recommendationsSection").hidden = true;
+    recommendations?.reset();
     check(await db.auth.signOut({ scope: "local" }));
     resetLoginForm();
     await refreshSession();
@@ -597,6 +609,13 @@ async function start() {
       detectSessionInUrl: true
     }
   });
+  recommendations = createRecommendations({
+    db,
+    getUser: () => familyAccess ? user : null,
+    avatar,
+    openProfile: id => showProfile(id)
+  });
+  $("recommendationsNav").addEventListener("click", () => selectHubSection("recommendations"));
   $("verifyForm").addEventListener("submit", verifyLoginCode);
   $("resendCode").addEventListener("click", sendLoginCode);
   $("changeEmail").addEventListener("click", () => {
@@ -624,8 +643,7 @@ async function start() {
   $("addIngredient").addEventListener("click", () => addIngredientBox("", true));
   $("allRecipes").addEventListener("click", () => showProfile(null));
   $("familyNav").addEventListener("click", () => {
-    $("book").hidden = true;
-    $("familySection").hidden = false;
+    selectHubSection("family");
     renderFamily();
   });
   $("myProfile").addEventListener("click", () => showProfile(user.id));
@@ -678,6 +696,19 @@ async function start() {
   await refreshSession();
 }
 
+
+function selectHubSection(section) {
+  if (!familyAccess || !user) return;
+  hubSection = section;
+  $("book").hidden = section !== "cookbook";
+  $("familySection").hidden = section !== "family";
+  $("recommendationsSection").hidden = section !== "recommendations";
+  for (const [id, target] of [["allRecipes", "cookbook"], ["recommendationsNav", "recommendations"], ["familyNav", "family"]]) {
+    if (target === section) $(id).setAttribute("aria-current", "page");
+    else $(id).removeAttribute("aria-current");
+  }
+  if (section === "recommendations") recommendations.show();
+}
 
 function profileName(id) {
   return profiles.find(profile => profile.user_id === id)?.display_name || "Family member";
@@ -747,6 +778,7 @@ function renderProfileBanner() {
 }
 
 function showProfile(id) {
+  selectHubSection("cookbook");
   profileOwner = id;
   $("search").value = "";
   $("filter").value = "";
