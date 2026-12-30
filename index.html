@@ -301,6 +301,30 @@
     @media print {
       :root[data-theme="dark"] { --paper: #fff; --ink: #111; --surface: #fff; --line: #ccc; --muted: #444; --green: #294c35; color-scheme: light; }
     }
+    .cal-toolbar { margin: 24px 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .cal-toolbar h2 { margin: 0; }
+    .cal-toolbar button { min-width: 44px; min-height: 44px; }
+    .cal-weekdays, .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .cal-weekdays { margin-top: 12px; padding: 8px 0; text-align: center; font-weight: 600; font-size: 13px; color: var(--muted); }
+    .cal-grid { border-top: 1px solid var(--line); border-left: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    .cal-cell { min-height: 130px; min-width: 0; padding: 6px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--surface); }
+    .cal-empty { background: var(--secondary); opacity: .4; }
+    .cal-date { display: block; padding: 6px 8px; background: transparent; color: var(--ink); font-weight: 600; min-width: 32px; min-height: 32px; margin-bottom: 4px; }
+    .cal-today .cal-date { background: var(--green); color: var(--button-ink); border-radius: 50%; }
+    .cal-event-chip { display: block; width: 100%; text-align: left; border-radius: 5px; background: var(--secondary); color: var(--ink); font-size: 12px; padding: 5px 6px; margin: 4px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cal-more { padding: 4px; background: transparent; color: var(--green); font-size: 12px; }
+    .cal-day-event { margin: 18px 0; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .cal-day-event p { margin: 4px 0; }
+    .cal-day-title { text-align: left; overflow-wrap: anywhere; }
+    #calEmpty { margin-top: 16px; }
+    #calEventTitle { overflow-wrap: anywhere; }
+    @media (max-width: 560px) {
+      .cal-cell { min-height: 104px; padding: 3px; }
+      .cal-weekdays { font-size: 11px; }
+      .cal-event-chip { font-size: 11px; padding: 5px 3px; }
+      .cal-more { font-size: 10px; padding: 3px 0; }
+      .cal-toolbar h2 { font-size: 25px; }
+    }
   </style>
 </head>
 <body>
@@ -345,6 +369,7 @@
 
   <nav id="accountNav" class="row" aria-label="Family website navigation" hidden>
     <button id="allRecipes" class="secondary" aria-current="page">Cookbook</button>
+    <button id="calendarNav" class="secondary">Calendar</button>
     <button id="recommendationsNav" class="secondary">Recommendations</button>
     <button id="familyNav" class="secondary">Family</button>
     <button id="myProfile" class="secondary">My profile</button>
@@ -374,6 +399,24 @@
     </div>
     <p id="count" class="muted"></p>
     <div id="recipes" class="grid"></div>
+  </section>
+  <section id="calendarSection" hidden>
+    <span class="tag">Make time together</span>
+    <h1>Family calendar.</h1>
+    <p>Birthdays, get-togethers, and plans to look forward to.</p>
+    <div class="row"><button id="calAdd" type="button">+ Add an event</button><button id="calReload" type="button" class="secondary">Reload</button></div>
+    <div class="cal-toolbar">
+      <h2 id="calMonth" aria-live="polite"></h2>
+      <div class="row">
+        <button id="calPrev" type="button" class="secondary" aria-label="Previous month">‹</button>
+        <button id="calToday" type="button" class="secondary">Today</button>
+        <button id="calNext" type="button" class="secondary" aria-label="Next month">›</button>
+      </div>
+    </div>
+    <p id="calStatus" role="status" aria-live="polite"></p>
+    <div class="cal-weekdays" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+    <div id="calGrid" class="cal-grid" role="group" aria-label="Monthly calendar"></div>
+    <p id="calEmpty" class="muted"></p>
   </section>
   <section id="recommendationsSection" hidden>
     <span class="tag">Good finds, shared</span>
@@ -531,6 +574,37 @@
   <div id="recComments" aria-label="Recommendation comments"></div>
 </dialog>
 
-<script type="module" src="./app.js?v=simple-recs-dark-1"></script>
+
+<dialog id="calEditor" aria-labelledby="calEditorTitle">
+  <div class="modal-top"><h2 id="calEditorTitle">Add a family event</h2><button id="calEditorClose" class="secondary" type="button">Cancel</button></div>
+  <form id="calEventForm">
+    <label>Event name<input name="title" maxlength="160" placeholder="Family dinner, birthday, game night…" required></label>
+    <div class="row">
+      <label>Date<input name="event_date" type="date" required></label>
+      <label>Time (optional)<input name="event_time" type="time"></label>
+    </div>
+    <p class="muted">Leave the time empty for an all-day event. Times are shown as entered for the event.</p>
+    <label>Location (optional)<input name="location" maxlength="300" placeholder="Where are we meeting?"></label>
+    <label>Notes (optional)<textarea name="notes" maxlength="5000" placeholder="Anything the family should know…"></textarea></label>
+    <p id="calFormMessage" role="status" aria-live="polite"></p>
+    <button id="calSave" type="submit">Save event</button>
+  </form>
+</dialog>
+<dialog id="calEventViewer" aria-labelledby="calEventTitle">
+  <div class="modal-top"><h2 id="calEventTitle"></h2><button id="calEventClose" class="secondary" type="button">Close</button></div>
+  <p id="calEventWhen" class="muted"></p>
+  <p id="calEventWhere" class="text"></p>
+  <p id="calEventNotes" class="text"></p>
+  <p id="calEventOwner"></p>
+  <p id="calEventMessage" role="status" aria-live="polite"></p>
+  <div class="row"><button id="calEdit" type="button" class="secondary" hidden>Edit event</button><button id="calDelete" type="button" class="danger" hidden>Delete event</button></div>
+</dialog>
+<dialog id="calDayViewer" aria-labelledby="calDayTitle">
+  <div class="modal-top"><h2 id="calDayTitle"></h2><button id="calDayClose" class="secondary" type="button">Close</button></div>
+  <div id="calDayEvents"></div>
+  <button id="calDayAdd" type="button">+ Add an event on this day</button>
+</dialog>
+
+<script type="module" src="./app.js?v=calendar-1"></script>
 </body>
 </html>

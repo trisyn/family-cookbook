@@ -1,3 +1,4 @@
+import { createCalendar } from "./calendar.js?v=calendar-1";
 import { createRecommendations } from "./recommendations.js?v=simple-recs-dark-1";
 import { createLoginStorage } from "./auth-storage.js?v=otp-1";
 import { createClient } from
@@ -12,6 +13,7 @@ const bucketName = "recipe-photos";
 
 let db;
 let recommendations;
+let calendar;
 let hubSection = "cookbook";
 let familyAccess = false;
 let loginStorage;
@@ -451,6 +453,7 @@ async function deleteRecipe() {
 async function refreshSession() {
   familyAccess = false;
   $("recommendationsSection").hidden = true;
+  $("calendarSection").hidden = true;
   const version = ++sessionVersion;
   const session = check(await db.auth.getSession()).session;
   user = session?.user ?? null;
@@ -463,6 +466,7 @@ async function refreshSession() {
 
   if (!user) {
     recommendations?.reset();
+    calendar?.reset();
     hubSection = "cookbook";
     profiles = [];
     profileOwner = null;
@@ -485,6 +489,7 @@ async function refreshSession() {
 
   if (!member) {
     recommendations?.reset();
+    calendar?.reset();
     status("Your account hasn’t been given family website access yet. Ask the site owner to add you.");
     return;
   }
@@ -585,6 +590,7 @@ async function expireRememberedLogin() {
     $("familySection").hidden = true;
     $("recommendationsSection").hidden = true;
     recommendations?.reset();
+    calendar?.reset();
     check(await db.auth.signOut({ scope: "local" }));
     resetLoginForm();
     await refreshSession();
@@ -615,6 +621,8 @@ async function start() {
     avatar,
     openProfile: id => showProfile(id)
   });
+  calendar = createCalendar({ db, getUser: () => familyAccess ? user : null, openProfile: id => showProfile(id) });
+  $("calendarNav").addEventListener("click", () => selectHubSection("calendar"));
   $("recommendationsNav").addEventListener("click", () => selectHubSection("recommendations"));
   $("verifyForm").addEventListener("submit", verifyLoginCode);
   $("resendCode").addEventListener("click", sendLoginCode);
@@ -703,11 +711,13 @@ function selectHubSection(section) {
   $("book").hidden = section !== "cookbook";
   $("familySection").hidden = section !== "family";
   $("recommendationsSection").hidden = section !== "recommendations";
-  for (const [id, target] of [["allRecipes", "cookbook"], ["recommendationsNav", "recommendations"], ["familyNav", "family"]]) {
+  $("calendarSection").hidden = section !== "calendar";
+  for (const [id, target] of [["allRecipes", "cookbook"], ["calendarNav", "calendar"], ["recommendationsNav", "recommendations"], ["familyNav", "family"]]) {
     if (target === section) $(id).setAttribute("aria-current", "page");
     else $(id).removeAttribute("aria-current");
   }
   if (section === "recommendations") recommendations.show();
+  if (section === "calendar") calendar.show();
 }
 
 function profileName(id) {
