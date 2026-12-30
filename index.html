@@ -331,6 +331,25 @@
     .cal-swatch:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
     #calEventViewer { border-top: 6px solid var(--green); }
     .cal-day-event { border-left: 4px solid var(--green); padding-left: 12px; }
+    /* Compact phone header and a single swipeable row of tabs. */
+    @media (max-width: 600px) {
+      body > header { padding: 10px 12px; gap: 8px; flex-wrap: nowrap; }
+      body > header strong { font-size: 20px; white-space: nowrap; line-height: 1.25; }
+      body > header .header-actions { flex-wrap: nowrap; gap: 6px; flex-shrink: 0; }
+      #themeToggle { width: 36px; min-width: 36px; height: 36px; padding: 0; font-size: 0;
+        display: inline-flex; justify-content: center; align-items: center; border-radius: 8px; }
+      #themeToggle::before { content: "🌙"; font-size: 18px; line-height: 1; }
+      #themeToggle[aria-pressed="true"]::before { content: "☀️"; }
+      #logout { min-height: 36px; padding: 7px 10px; font-size: 12px; white-space: nowrap; border-radius: 8px; }
+      main { padding: 16px 12px 50px; }
+      #status { min-height: 0; margin: 8px 0; }
+      #status:empty { display: none; }
+      #accountNav { flex-wrap: nowrap; overflow-x: auto; gap: 6px; max-width: 100%;
+        margin: 0 0 18px; padding: 2px 2px 6px; scroll-padding-inline: 2px;
+        scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+      #accountNav button { flex: 0 0 auto; min-height: 36px; padding: 8px 10px;
+        font-size: 12px; line-height: 1.3; white-space: nowrap; border-radius: 8px; }
+    }
   </style>
 </head>
 <body>
