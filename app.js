@@ -1,4 +1,4 @@
-import { createRecommendations } from "./recommendations.js?v=family-hub-1";
+import { createRecommendations } from "./recommendations.js?v=simple-recs-dark-1";
 import { createLoginStorage } from "./auth-storage.js?v=otp-1";
 import { createClient } from
   "https://esm.sh/@supabase/supabase-js@2";

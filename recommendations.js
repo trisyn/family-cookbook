@@ -60,7 +60,7 @@ export function createRecommendations({ db, getUser, avatar, openProfile }) {
       const author = node('div', undefined, 'rec-author'); author.append(avatar(person(post.owner_id)), profileButton(post.owner_id));
       const footer = node('div', undefined, 'recipe-card-footer');
       footer.append(button('View recommendation', () => openPost(post), ''), smallCounts(summary.get(post.id)));
-      card.append(node('span',post.category,'tag'),node('h2',post.title),author,node('p',post.body.length > 180 ? post.body.slice(0,180)+'…' : post.body,'rec-excerpt'),footer);
+      card.append(node('h2',post.title),author,node('p',post.body.length > 180 ? post.body.slice(0,180)+'…' : post.body,'rec-excerpt'),footer);
       $('recGrid').append(card);
     }
     $('recEmpty').textContent = posts.length ? '' : 'No recommendations yet. Share something you think the family will love.';
@@ -83,7 +83,6 @@ export function createRecommendations({ db, getUser, avatar, openProfile }) {
       let query = db.from('recommendations').select('*').order('created_at',{ascending:false}).order('id',{ascending:false});
       const search = $('recSearch').value.trim();
       if (search) query = query.ilike('title', `%${search.replace(/[\\%_]/g,'\\$&')}%`);
-      if ($('recFilter').value) query = query.eq('category',$('recFilter').value);
       const [result, profileResult] = await Promise.all([query.range(offset,offset+49),db.from('profiles').select('*')]);
       if (version !== feedVersion || getUser()?.id !== account) return;
       const rows = check(result); people = check(profileResult);
@@ -108,7 +107,7 @@ export function createRecommendations({ db, getUser, avatar, openProfile }) {
   async function openPost(post) {
     selected = post; replyTarget = null; detailVersion++;
     $('recTitle').textContent = post.title;
-    $('recMeta').textContent = `${post.category} · ${formatTime(post.created_at)}`;
+    $('recMeta').textContent = formatTime(post.created_at);
     $('recOwner').replaceChildren(avatar(person(post.owner_id)),profileButton(post.owner_id));
     $('recBody').textContent = post.body;
     $('recLink').replaceChildren();
@@ -268,16 +267,15 @@ export function createRecommendations({ db, getUser, avatar, openProfile }) {
   function editPost(post=null) {
     if(mutationBusy||!getUser())return;
     editing=post;$('recPostForm').reset();
-    for(const field of ['title','body','category','url'])$('recPostForm').elements.namedItem(field).value=post?.[field]||(field==='category'?'Other':'');
+    for(const field of ['title','body'])$('recPostForm').elements.namedItem(field).value=post?.[field]||'';
     $('recEditorTitle').textContent=post?'Edit recommendation':'Share a recommendation';
     $('recFormMessage').textContent='';$('recViewer').close();$('recEditor').showModal();
   }
   async function savePost(event) {
     event.preventDefault();if(mutationBusy||!getUser())return;
     const data=new FormData($('recPostForm'));
-    const payload={title:String(data.get('title')).trim(),body:String(data.get('body')).trim(),category:String(data.get('category')),url:''};
+    const payload={title:String(data.get('title')).trim(),body:String(data.get('body')).trim()};
     if(!payload.title||!payload.body){$('recFormMessage').textContent='Add a title and tell your family why you recommend it.';return;}
-    try{payload.url=safeURL(String(data.get('url')||''));}catch(error){$('recFormMessage').textContent=error.message;return;}
     const account=getUser().id;mutationBusy=true;controls();
     try{
       const query=editing?db.from('recommendations').update(payload).eq('id',editing.id).eq('owner_id',account):db.from('recommendations').insert(payload);
@@ -311,7 +309,6 @@ export function createRecommendations({ db, getUser, avatar, openProfile }) {
   $('recPostForm').addEventListener('submit',savePost);
   $('recReload').addEventListener('click',()=>loadFeed(false));
   $('recMore').addEventListener('click',()=>loadFeed(true));
-  $('recFilter').addEventListener('change',()=>loadFeed(false));
   $('recSearch').addEventListener('input',()=>{clearTimeout(debounce);debounce=setTimeout(()=>loadFeed(false),300);});
   return {
     show(){if(getUser())loadFeed(false);},

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#385747">
   <title>Laramee Family</title>
+  <script src="./theme.js?v=1"></script>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icon-180.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,6 +17,25 @@
       --ink: #29382f;
       --green: #385747;
       --line: #deded2;
+      --surface: #ffffff;
+      --secondary: #e6ebdf;
+      --field-line: #bfc7bb;
+      --cover: #e8eadb;
+      --muted: #667263;
+      --tag: #526b42;
+      --avatar: #dfe6d3;
+      --thread-border: #cbd4c8;
+      --thread: #fffefb;
+      --reply-line: #78917d;
+      --reply: #edf1e8;
+      --reply-divider: #d0d9cb;
+      --deep-line: #b2c1ac;
+      --danger: #8b3c32;
+      --button-ink: #ffffff;
+      --header: #385747;
+      --header-ink: #ffffff;
+      color-scheme: light;
+
     }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
@@ -26,8 +46,8 @@
       font: 16px/1.6 system-ui, sans-serif;
     }
     header {
-      background: var(--green);
-      color: white;
+      background: var(--header);
+      color: var(--header-ink);
       padding: 22px max(20px, calc((100vw - 1100px)/2));
       display: flex;
       align-items: center;
@@ -46,18 +66,18 @@
       border-radius: 9px;
       padding: 10px 17px;
       background: var(--green);
-      color: white;
+      color: var(--button-ink);
       cursor: pointer;
     }
-    button.secondary { background: #e6ebdf; color: var(--ink); }
-    button.danger { background: #8b3c32; }
+    button.secondary { background: var(--secondary); color: var(--ink); }
+    button.danger { background: var(--danger); }
     button:disabled { opacity: .55; cursor: wait; }
     input, textarea, select {
       width: 100%;
       padding: 11px;
       color: var(--ink);
-      background: white;
-      border: 1px solid #bfc7bb;
+      background: var(--surface);
+      border: 1px solid var(--field-line);
       border-radius: 8px;
     }
     textarea { min-height: 150px; resize: vertical; }
@@ -70,7 +90,7 @@
     .toolbar select { flex: 1; min-width: 150px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(245px,1fr)); gap: 22px; }
     .card {
-      background: white;
+      background: var(--surface);
       border: 1px solid var(--line);
       border-radius: 15px;
       overflow: hidden;
@@ -79,18 +99,18 @@
       width: 100%;
       height: 180px;
       object-fit: cover;
-      background: #e8eadb;
+      background: var(--cover);
       display: block;
     }
     .placeholder { display: grid; place-items: center; font-size: 48px; }
     .card-body { padding: 20px; }
     .card h3 { margin: 8px 0; font-size: 24px; }
-    .muted { color: #667263; font-size: 14px; }
-    .tag { color: #526b42; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+    .muted { color: var(--muted); font-size: 14px; }
+    .tag { color: var(--tag); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
     .panel {
       max-width: 470px;
       margin: 50px auto;
-      background: white;
+      background: var(--surface);
       padding: 28px;
       border: 1px solid var(--line);
       border-radius: 16px;
@@ -118,10 +138,10 @@
     @media print {
       body > header, main, dialog button { display: none !important; }
       dialog[open] { position: static; max-height: none; width: 100%; border: 0; }
-      dialog::backdrop { background: white; }
+      dialog::backdrop { background: var(--surface); }
     }
     header { flex-wrap: wrap; }
-    .avatar { width: 88px; height: 88px; border-radius: 50%; background: #dfe6d3;
+    .avatar { width: 88px; height: 88px; border-radius: 50%; background: var(--avatar);
       display: grid; place-items: center; position: relative; overflow: hidden;
       font: 36px Georgia, serif; color: var(--green); }
     .avatar img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
@@ -135,7 +155,7 @@
     #ingredientBoxes input { display: block; margin: 8px 0; }
     #addIngredient { font-size: 24px; line-height: 1; min-width: 44px; min-height: 44px; }
     #recipeSocial { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 4px; }
-    #recipeSocial button[aria-pressed="true"] { background: var(--green); color: white; }
+    #recipeSocial button[aria-pressed="true"] { background: var(--green); color: var(--button-ink); }
     #commentBody { min-height: 90px; margin-bottom: 10px; }
     .comment { display: flex; align-items: flex-start; gap: 12px; padding: 18px 0; border-bottom: 1px solid var(--line); }
     .comment .avatar { width: 40px; height: 40px; flex: 0 0 40px; font-size: 20px; }
@@ -159,9 +179,9 @@
     .comment-thread {
       margin: 0 0 24px;
       padding: 18px;
-      border: 1px solid #cbd4c8;
+      border: 1px solid var(--thread-border);
       border-radius: 14px;
-      background: #fffefb;
+      background: var(--thread);
       box-shadow: 0 2px 5px #29382f08;
     }
     .comment-thread > .comment { padding: 0; border: 0; }
@@ -169,9 +189,9 @@
       margin: 16px 0 0 28px;
       padding: 12px 14px;
       border: 0;
-      border-left: 4px solid #78917d;
+      border-left: 4px solid var(--reply-line);
       border-radius: 0 10px 10px 0;
-      background: #edf1e8;
+      background: var(--reply);
     }
     .comment-thread > .comment-replies:not(:has(.comment)):not(:has(button:not([hidden]))) {
       display: none;
@@ -180,7 +200,7 @@
       content: "Replies";
       display: block;
       margin-bottom: 12px;
-      color: #385747;
+      color: var(--green);
       font-size: 12px;
       font-weight: 700;
       letter-spacing: .06em;
@@ -189,7 +209,7 @@
     .comment-replies .comment { padding: 14px 0; border: 0; }
     .comment-replies .comment:first-child { padding-top: 0; }
     .comment-replies .comment:last-child { padding-bottom: 0; }
-    .comment-replies .comment + .comment { border-top: 1px solid #d0d9cb; }
+    .comment-replies .comment + .comment { border-top: 1px solid var(--reply-divider); }
     .comment-replies .avatar { width: 34px; height: 34px; flex-basis: 34px; }
     .comment-thread .comment-content { overflow-wrap: anywhere; }
     @media (max-width: 480px) {
@@ -201,12 +221,12 @@
     .comment-footer { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
     .comment-votes { display: flex; gap: 6px; margin-left: auto; }
     .comment-votes button { padding: 7px 10px; white-space: nowrap; font-size: 13px; }
-    .comment-votes button[aria-pressed="true"] { background: var(--green); color: white; }
+    .comment-votes button[aria-pressed="true"] { background: var(--green); color: var(--button-ink); }
     .nested-thread { margin-top: 14px; }
     .nested-thread:first-child { margin-top: 0; }
     .nested-thread > .comment { border: 0; padding: 0; }
-    .nested-thread + .nested-thread { border-top: 1px solid #cbd4c8; padding-top: 14px; }
-    .comment-replies .comment-replies { margin: 12px 0 0 12px; padding: 10px 0 0 12px; border-left: 2px solid #b2c1ac; }
+    .nested-thread + .nested-thread { border-top: 1px solid var(--thread-border); padding-top: 14px; }
+    .comment-replies .comment-replies { margin: 12px 0 0 12px; padding: 10px 0 0 12px; border-left: 2px solid var(--deep-line); }
     /* Cap visual indentation so deep conversations remain readable on phones. */
     .comment-replies .comment-replies .comment-replies { margin-left: 0; padding-left: 0; border-left: 0; }
     .comment-replies:not(:has(.comment)):not(:has(button:not([hidden]))) { display: none; }
@@ -220,7 +240,7 @@
     .remember-option { display: flex; align-items: center; gap: 10px; font-weight: 400; }
     .remember-option input { width: 20px; height: 20px; margin: 0; }
     #loginCode { font-size: 28px; letter-spacing: .3em; text-align: center; }
-    #accountNav button[aria-current="page"] { background: var(--green); color: white; }
+    #accountNav button[aria-current="page"] { background: var(--green); color: var(--button-ink); }
     .rec-card { padding: 22px; display: flex; flex-direction: column; }
     .rec-card h2 { font-size: 26px; margin: 10px 0 14px; overflow-wrap: anywhere; }
     .rec-excerpt { overflow-wrap: anywhere; margin: 16px 0 24px; }
@@ -231,15 +251,15 @@
     #recCommentBody { min-height: 90px; margin-bottom: 10px; }
     #recMessage { margin-top: 14px; }
     #recReplyNotice { margin: 12px 0; }
-    #recComments .rec-thread { margin: 20px 0; padding: 16px; border: 1px solid #cbd4c8; border-radius: 14px; background: #fffefb; }
+    #recComments .rec-thread { margin: 20px 0; padding: 16px; border: 1px solid var(--thread-border); border-radius: 14px; background: var(--thread); }
     #recComments .comment { border: 0; padding: 0; }
-    #recComments .rec-replies { margin: 16px 0 0 24px; padding: 12px; border-left: 3px solid #78917d; border-radius: 0 10px 10px 0; background: #edf1e8; }
+    #recComments .rec-replies { margin: 16px 0 0 24px; padding: 12px; border-left: 3px solid var(--reply-line); border-radius: 0 10px 10px 0; background: var(--reply); }
     #recComments .rec-nested + .rec-nested { margin-top: 16px; }
     #recComments .rec-replies .rec-replies { margin-left: 12px; padding-left: 10px; }
     #recComments .rec-replies .rec-replies .rec-replies { margin-left: 0; padding-left: 0; border-left: 0; }
     #recComments .comment-content { overflow-wrap: anywhere; }
     #recViewer a { color: var(--green); overflow-wrap: anywhere; }
-    #recViewer button[aria-pressed="true"] { background: var(--green); color: white; }
+    #recViewer button[aria-pressed="true"] { background: var(--green); color: var(--button-ink); }
     @media (max-width: 480px) {
       #accountNav { gap: 8px; }
       #accountNav button { padding: 10px 12px; }
@@ -249,12 +269,47 @@
       #recComments .rec-replies .rec-replies { margin-left: 6px; padding-left: 6px; }
       #recComments .rec-replies .rec-replies .rec-replies { margin-left: 0; padding-left: 0; }
     }
+    :root[data-theme="dark"] {
+      --paper: #141a17;
+      --ink: #e4ebe5;
+      --green: #a9d4b6;
+      --line: #3b493f;
+      --surface: #1e2821;
+      --secondary: #303e33;
+      --field-line: #5d7162;
+      --cover: #2a382d;
+      --muted: #b2c0b4;
+      --tag: #bad3a4;
+      --avatar: #344a39;
+      --thread-border: #46584a;
+      --thread: #202a23;
+      --reply-line: #799b80;
+      --reply: #2a372d;
+      --reply-divider: #4a5d4e;
+      --deep-line: #617867;
+      --danger: #ad5045;
+      --button-ink: #102017;
+      --header: #18281f;
+      --header-ink: #eff5ef;
+      color-scheme: dark;
+    }
+    button.danger { color: #ffffff; }
+    input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+    a { color: var(--green); }
+    .header-actions { margin-left: auto; }
+    #themeToggle { white-space: nowrap; }
+    @media print {
+      :root[data-theme="dark"] { --paper: #fff; --ink: #111; --surface: #fff; --line: #ccc; --muted: #444; --green: #294c35; color-scheme: light; }
+    }
   </style>
 </head>
 <body>
 <header>
   <strong>Laramee Family</strong>
-  <button id="logout" class="secondary" hidden>Sign out</button>
+  <div class="row header-actions">
+    <button id="themeToggle" type="button" class="secondary" aria-pressed="false">🌙 Dark mode</button>
+    <button id="logout" class="secondary" hidden>Sign out</button>
+  </div>
 </header>
 
 <main>
@@ -327,7 +382,6 @@
     <button id="recNew">+ Share a recommendation</button>
     <div class="toolbar">
       <input id="recSearch" type="search" aria-label="Search recommendation titles" placeholder="Search recommendation titles…">
-      <select id="recFilter" aria-label="Filter recommendations"><option value="">All categories</option><option>Movies &amp; TV</option><option>Books</option><option>Food &amp; Places</option><option>Games</option><option>Products</option><option>Other</option></select>
       <button id="recReload" type="button" class="secondary">Reload</button>
     </div>
     <p id="recStatus" role="status" aria-live="polite"></p>
@@ -447,9 +501,7 @@
   <div class="modal-top"><h2 id="recEditorTitle">Share a recommendation</h2><button id="recEditorClose" type="button" class="secondary">Cancel</button></div>
   <form id="recPostForm">
     <label>Title<input name="title" maxlength="160" placeholder="What do you recommend?" required></label>
-    <label>Category<select name="category"><option>Movies &amp; TV</option><option>Books</option><option>Food &amp; Places</option><option>Games</option><option>Products</option><option>Other</option></select></label>
     <label>Why you recommend it<textarea name="body" maxlength="10000" placeholder="Tell the family what makes it worth trying…" required></textarea></label>
-    <label>Link (optional)<input name="url" type="url" maxlength="2000" placeholder="https://…"></label>
     <p id="recFormMessage" role="status" aria-live="polite"></p>
     <button id="recSave" type="submit">Save recommendation</button>
   </form>
@@ -479,6 +531,6 @@
   <div id="recComments" aria-label="Recommendation comments"></div>
 </dialog>
 
-<script type="module" src="./app.js?v=family-hub-1"></script>
+<script type="module" src="./app.js?v=simple-recs-dark-1"></script>
 </body>
 </html>
