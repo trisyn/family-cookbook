@@ -1,4 +1,4 @@
-import { createCalendar } from "./calendar.js?v=calendar-1";
+import { createCalendar } from "./calendar.js?v=color-span-1";
 import { createRecommendations } from "./recommendations.js?v=simple-recs-dark-1";
 import { createLoginStorage } from "./auth-storage.js?v=otp-1";
 import { createClient } from

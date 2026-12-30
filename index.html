@@ -325,6 +325,12 @@
       .cal-more { font-size: 10px; padding: 3px 0; }
       .cal-toolbar h2 { font-size: 25px; }
     }
+    .cal-color-label input[type="color"] { display: block; width: 100%; height: 46px; padding: 4px; cursor: pointer; }
+    #calColors { margin: 6px 0 16px; gap: 10px; }
+    .cal-swatch { width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 2px solid var(--surface); outline: 1px solid var(--field-line); }
+    .cal-swatch:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+    #calEventViewer { border-top: 6px solid var(--green); }
+    .cal-day-event { border-left: 4px solid var(--green); padding-left: 12px; }
   </style>
 </head>
 <body>
@@ -580,9 +586,15 @@
   <form id="calEventForm">
     <label>Event name<input name="title" maxlength="160" placeholder="Family dinner, birthday, game night…" required></label>
     <div class="row">
-      <label>Date<input name="event_date" type="date" required></label>
-      <label>Time (optional)<input name="event_time" type="time"></label>
+      <label>Start date<input name="event_date" type="date" required></label>
+      <label>End date<input name="end_date" type="date" required></label>
     </div>
+    <p class="muted">Use the same dates for a single-day event. The end date is included.</p>
+    <div class="row">
+      <label>Start time (optional)<input name="event_time" type="time"></label>
+      <label class="cal-color-label">Event color<input name="color" type="color" value="#4f7f61"></label>
+    </div>
+    <div id="calColors" class="row" role="group" aria-label="Quick event colors"><button type="button" class="cal-swatch" data-color="#4f7f61" style="background-color:#4f7f61" aria-label="Use green event color" title="Green"></button><button type="button" class="cal-swatch" data-color="#316ca8" style="background-color:#316ca8" aria-label="Use blue event color" title="Blue"></button><button type="button" class="cal-swatch" data-color="#8051a3" style="background-color:#8051a3" aria-label="Use purple event color" title="Purple"></button><button type="button" class="cal-swatch" data-color="#bf4b80" style="background-color:#bf4b80" aria-label="Use pink event color" title="Pink"></button><button type="button" class="cal-swatch" data-color="#c06d23" style="background-color:#c06d23" aria-label="Use orange event color" title="Orange"></button><button type="button" class="cal-swatch" data-color="#b54747" style="background-color:#b54747" aria-label="Use red event color" title="Red"></button></div>
     <p class="muted">Leave the time empty for an all-day event. Times are shown as entered for the event.</p>
     <label>Location (optional)<input name="location" maxlength="300" placeholder="Where are we meeting?"></label>
     <label>Notes (optional)<textarea name="notes" maxlength="5000" placeholder="Anything the family should know…"></textarea></label>
@@ -605,6 +617,6 @@
   <button id="calDayAdd" type="button">+ Add an event on this day</button>
 </dialog>
 
-<script type="module" src="./app.js?v=calendar-1"></script>
+<script type="module" src="./app.js?v=color-span-1"></script>
 </body>
 </html>
